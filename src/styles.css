@@ -1,0 +1,95 @@
+/* OpenSkies design tokens — see DESIGN.md. Avionics chrome, not web chrome. */
+:root {
+  --panel: #101418;
+  --panel-raised: #1b2129;
+  --line: #313a44;
+  --text: #e6ebf0;
+  --text-dim: #8a95a1;
+  --hud: #74f09b;
+  --caution: #ffb547;
+  --warning: #ff4d4d;
+  --sky: #3e7cc2;
+  --sky-light: #77a8d8;
+  --earth: #7a5230;
+  --earth-dark: #5c3d22;
+
+  --font-body: 'B612', system-ui, sans-serif;
+  --font-mono: 'B612 Mono', Consolas, monospace;
+
+  --radius-card: 6px;
+  --radius-ctl: 4px;
+  --shadow-modal: 0 8px 32px rgb(0 0 0 / 0.5);
+
+  --fs-caption: 12px;
+  --fs-body: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+}
+
+#app,
+.overlay {
+  position: fixed;
+  inset: 0;
+}
+
+#app canvas {
+  display: block;
+}
+
+.overlay {
+  pointer-events: none; /* children opt back in with pointer-events: auto */
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hud);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.mono,
+.readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: var(--fs-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

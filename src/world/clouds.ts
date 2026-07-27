@@ -27,36 +27,54 @@ function blobTexture(): THREE.CanvasTexture {
   blob(64, 78, 36, 0.4);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  // No mipmaps: canvas alpha is premultiplied, so mip averaging pulls dark
+  // halo texels into small levels and distant puffs sparkle dark confetti as
+  // per-pixel LOD flips with drift. The blob is a smooth low-frequency
+  // gradient — plain linear minification is artifact-free.
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
   return tex;
 }
 
 const VERT = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   attribute vec3 center;   // puff center, domain-local
   attribute vec2 corner;   // quad corner in [-0.5, 0.5]
   attribute float size;
   attribute float alpha;
   uniform vec2 uDrift;
   uniform vec2 uCenter;
+  uniform vec2 uFade; // x: fade start, y: fade end (view distance, meters)
   varying vec2 vUv;
   varying float vAlpha;
   void main() {
     vec2 xz = mod(center.xz + uDrift - uCenter + vec2(${DOMAIN.toFixed(1)} * 0.5),
                   ${DOMAIN.toFixed(1)}) - vec2(${DOMAIN.toFixed(1)} * 0.5) + uCenter;
     vec4 mv = viewMatrix * vec4(xz.x, center.y, xz.y, 1.0);
-    mv.xy += corner * size;
+    float dist = length(mv.xyz);
+    // Distant puffs compress to a few flickery pixels at the horizon: fade
+    // them out with distance while growing them, so they blur into soft haze
+    // instead of twinkling as sub-pixel quads.
+    float fade = 1.0 - smoothstep(uFade.x, uFade.y, dist);
+    float grow = 1.0 + 1.6 * smoothstep(uFade.x * 0.5, uFade.y, dist);
+    mv.xy += corner * size * grow;
     vUv = corner + 0.5;
-    vAlpha = alpha;
+    vAlpha = alpha * fade / grow;
     gl_Position = projectionMatrix * mv;
+    #include <logdepthbuf_vertex>
   }
 `;
 
 const FRAG = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
   uniform sampler2D uMap;
   uniform vec3 uColor;
   uniform float uOpacity;
   varying vec2 vUv;
   varying float vAlpha;
   void main() {
+    #include <logdepthbuf_fragment>
     float a = texture2D(uMap, vUv).a * vAlpha * uOpacity;
     if (a < 0.01) discard;
     gl_FragColor = vec4(uColor, a);
@@ -68,6 +86,8 @@ export interface Clouds {
   setWind(directionDeg: number, speedKts: number): void;
   /** Tint clouds with daylight (bright white by day, dark slate at night). */
   setLight(daylight: number, sunColor: THREE.Color): void;
+  /** Scale the distance fade band to the configured draw distance. */
+  setDrawDistance(m: number): void;
 }
 
 export function createClouds(scene: THREE.Scene): Clouds {
@@ -127,6 +147,7 @@ export function createClouds(scene: THREE.Scene): Clouds {
     uOpacity: { value: 0.85 },
     uDrift: { value: new THREE.Vector2() },
     uCenter: { value: new THREE.Vector2() },
+    uFade: { value: new THREE.Vector2(8400, 15000) },
   };
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT,
@@ -160,6 +181,9 @@ export function createClouds(scene: THREE.Scene): Clouds {
       const c = uniforms.uColor.value;
       c.setRGB(0.06, 0.07, 0.1).lerp(sunColor, daylight * 0.35);
       c.lerp(new THREE.Color(1, 1, 1), daylight * 0.75);
+    },
+    setDrawDistance(m) {
+      uniforms.uFade.value.set(m * 0.28, m * 0.5);
     },
   };
 }

@@ -151,7 +151,10 @@ export function createSky(scene: THREE.Scene): Sky {
 
   let drawDist = 30000;
   const fogColor = new THREE.Color();
-  scene.fog = new THREE.Fog(fogColor, drawDist * 0.35, drawDist * 0.95);
+  // Fog saturates before the farthest terrain ring (which extends to the full
+  // draw distance) so sub-pixel geometry at the horizon dissolves into uniform
+  // haze instead of speckling against the sky.
+  scene.fog = new THREE.Fog(fogColor, drawDist * 0.35, drawDist * 0.85);
 
   const sunDir = new THREE.Vector3(0, 1, 0);
   let domeR = drawDist * 0.92;
@@ -201,7 +204,7 @@ export function createSky(scene: THREE.Scene): Sky {
     domeR = m * 0.92;
     const fog = scene.fog as THREE.Fog;
     fog.near = m * 0.35;
-    fog.far = m * 0.95;
+    fog.far = m * 0.85;
   };
 
   const setShadows = (on: boolean): void => {

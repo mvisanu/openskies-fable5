@@ -23,7 +23,14 @@ const MAX_FRAME = 0.25; // clamp long tab-away frames
 
 // --- Renderer & scene ---
 const appEl = document.getElementById('app')!;
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// Logarithmic depth: the 0.1..80000 m frustum leaves conventional depth unable
+// to separate the sea-level water plane from shelving terrain beyond ~2 km,
+// which flickers whole regions between water and beach.
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  logarithmicDepthBuffer: true,
+});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.type = THREE.PCFShadowMap; // world module manages shadowMap.enabled
@@ -174,6 +181,7 @@ function frame(now: number): void {
 // --- Boot ---
 // Test/debug hook: read-only access to sim state from the console/automation.
 (window as unknown as { __sim: typeof sim }).__sim = sim;
+(window as unknown as { __scene: THREE.Scene }).__scene = scene;
 updateOverlayVisibility();
 menus.showSpawnMenu();
 requestAnimationFrame(frame);

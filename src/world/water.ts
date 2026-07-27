@@ -5,19 +5,23 @@
 import * as THREE from 'three';
 
 const VERT = /* glsl */ `
+  #include <common>
   #include <fog_pars_vertex>
+  #include <logdepthbuf_pars_vertex>
   varying vec3 vWorld;
   void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorld = wp.xyz;
     vec4 mvPosition = viewMatrix * wp;
     gl_Position = projectionMatrix * mvPosition;
+    #include <logdepthbuf_vertex>
     #include <fog_vertex>
   }
 `;
 
 const FRAG = /* glsl */ `
   #include <fog_pars_fragment>
+  #include <logdepthbuf_pars_fragment>
   varying vec3 vWorld;
   uniform float uTime;
   uniform vec3 uSunDir;
@@ -26,24 +30,32 @@ const FRAG = /* glsl */ `
   uniform vec3 uDeepColor;
   uniform float uDaylight;
   void main() {
-    // Cheap animated pseudo-normal from two crossed wave sets.
+    #include <logdepthbuf_fragment>
+    // Cheap animated pseudo-normal from two crossed wave sets. The wobble
+    // flattens with distance: beyond a few km the wave frequency drops below
+    // pixel size and the animated normals alias into flickering confetti at
+    // the horizon, so distant water reads as calm instead.
+    float viewDist = length(cameraPosition - vWorld);
+    float calm = 1.0 - smoothstep(5000.0, 14000.0, viewDist);
     float t = uTime;
     float nx = sin(vWorld.x * 0.11 + t * 0.9) * 0.5
              + sin(vWorld.x * 0.043 - vWorld.z * 0.031 + t * 0.55) * 0.5;
     float nz = sin(vWorld.z * 0.093 - t * 0.8) * 0.5
              + sin(vWorld.z * 0.037 + vWorld.x * 0.029 + t * 0.62) * 0.5;
-    vec3 n = normalize(vec3(nx * 0.045, 1.0, nz * 0.045));
+    vec3 n = normalize(vec3(nx * 0.045 * calm, 1.0, nz * 0.045 * calm));
 
     vec3 viewDir = normalize(cameraPosition - vWorld);
     float fres = pow(1.0 - max(dot(viewDir, n), 0.0), 3.0);
     vec3 col = mix(uDeepColor, uSkyColor, 0.25 + 0.65 * fres);
 
-    // Sun glint.
+    // Sun glint, faded with distance — at grazing range the sub-pixel wave
+    // normals alias into a shimmering confetti band on the horizon.
+    float glintFade = 1.0 - smoothstep(8000.0, 20000.0, viewDist);
     vec3 r = reflect(-uSunDir, n);
     float spec = pow(max(dot(r, viewDir), 0.0), 90.0);
-    col += uSunColor * spec * 0.7 * uDaylight;
+    col += uSunColor * spec * 0.7 * uDaylight * glintFade;
     // Faint broad sparkle band.
-    col += uSunColor * pow(max(dot(r, viewDir), 0.0), 8.0) * 0.06 * uDaylight;
+    col += uSunColor * pow(max(dot(r, viewDir), 0.0), 8.0) * 0.06 * uDaylight * glintFade;
 
     gl_FragColor = vec4(col, 0.88);
     #include <fog_fragment>

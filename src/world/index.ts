@@ -62,6 +62,7 @@ export function createWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): 
     water.setLight(sky.sunDirection, sky.sunColor, sky.horizonColor, sky.getDaylight());
     clouds.setWind(s.wind.directionDeg, s.wind.speedKts);
     clouds.setLight(sky.getDaylight(), sky.sunColor);
+    clouds.setDrawDistance(drawM);
     trees.setDensity(s.treeDensity);
     airportVisuals.setWind(s.wind.directionDeg, s.wind.speedKts, s.wind.turbulence);
   };

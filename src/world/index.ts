@@ -27,7 +27,7 @@ export function createWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): 
   const airports = getAirports();
 
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const worker = new Worker(new URL('./terrain.worker.ts', import.meta.url), {
     type: 'module',

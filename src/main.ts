@@ -26,7 +26,7 @@ const appEl = document.getElementById('app')!;
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.type = THREE.PCFSoftShadowMap; // world module manages shadowMap.enabled
+renderer.shadowMap.type = THREE.PCFShadowMap; // world module manages shadowMap.enabled
 appEl.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();

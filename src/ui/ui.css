@@ -1,0 +1,466 @@
+/* OpenSkies UI — menus, settings, crash, debug. Avionics chrome per DESIGN.md. */
+
+/* ---------------------------------------------------------------- layering */
+
+.ui-screen {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.ui-screen[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------- spawn menu: attitude bg */
+
+.spawn-screen {
+  z-index: 10;
+  overflow: hidden;
+}
+
+.spawn-sky,
+.spawn-earth {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.spawn-sky {
+  top: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, var(--sky), var(--sky-light));
+}
+
+.spawn-earth {
+  top: 50%;
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--earth), var(--earth-dark));
+}
+
+.spawn-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--text);
+  opacity: 0.9;
+}
+
+.spawn-bezel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92vmin;
+  height: 92vmin;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- the card */
+
+.menu-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal);
+  padding: 20px 24px 24px;
+  animation: card-rise 180ms ease-out;
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.menu-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.menu-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.menu-subtitle {
+  margin: 0 0 16px;
+}
+
+.wings-glyph {
+  flex: none;
+  display: block;
+}
+
+.card-gear-btn {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.card-gear-btn:hover {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+/* ------------------------------------------------------------ form fields */
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field > .label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+fieldset.field {
+  border: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+
+fieldset.field legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.radio-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--panel-raised);
+  cursor: pointer;
+  margin-bottom: 6px;
+  transition: border-color 150ms ease-out;
+}
+
+.radio-opt:hover {
+  border-color: var(--text-dim);
+}
+
+.radio-opt:has(input:checked) {
+  border-color: var(--hud);
+}
+
+.radio-opt input[type='radio'] {
+  accent-color: var(--hud);
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+}
+
+.radio-opt .opt-text {
+  flex: 1;
+  line-height: 1.3;
+}
+
+.radio-opt .opt-detail {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.radio-opt .opt-best {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--hud);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.btn:hover {
+  border-color: var(--text-dim);
+}
+
+.btn + .btn {
+  margin-top: 8px;
+}
+
+.btn-primary {
+  background: var(--hud);
+  border-color: var(--hud);
+  color: #06130a;
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  background: #8ff5ae;
+  border-color: #8ff5ae;
+}
+
+/* -------------------------------------------------------- controls detail */
+
+.controls-details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.controls-details summary {
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  list-style-position: inside;
+}
+
+.controls-details summary:hover {
+  color: var(--text);
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 20px;
+  margin-top: 10px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.control-row .keys {
+  white-space: nowrap;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  display: inline-block;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------ pause / crash / etc */
+
+.scrim {
+  z-index: 20;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.crash-screen {
+  z-index: 30;
+  background:
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0.35) 40%, rgb(120 10 10 / 0.55) 100%);
+}
+
+.crash-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--warning);
+  margin: 0 0 4px;
+}
+
+.crash-reason {
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.stat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+}
+
+.stat-row .readout {
+  font-size: var(--fs-md);
+}
+
+/* --------------------------------------------------------------- settings */
+
+.settings-screen {
+  z-index: 40;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.settings-card {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.settings-head h2 {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  margin: 0;
+}
+
+.settings-section {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.settings-section > .label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 4px;
+}
+
+.set-row > label:first-child {
+  flex: none;
+  width: 130px;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+
+.set-row input[type='range'] {
+  flex: 1;
+  accent-color: var(--hud);
+  min-height: 24px;
+}
+
+.set-row input[type='checkbox'] {
+  accent-color: var(--hud);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.set-row select {
+  flex: 1;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.set-row .val {
+  flex: none;
+  width: 64px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------------------ debug */
+
+.debug-readout {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 6px 8px;
+  background: rgb(0 0 0 / 0.55);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--hud);
+  white-space: pre;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-card {
+    animation: none;
+  }
+}
